@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCut AI — قصّ الفيديو بالذكاء الاصطناعي</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="container header-inner">
+    <div class="brand">
+      <i class="fa-solid fa-clapperboard"></i>
+      <div>
+        <h1>SmartCut AI</h1>
+        <span>قصّ الفيديو بالذكاء الاصطناعي</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <button id="open-settings" class="btn btn-ghost">
+        <i class="fa-solid fa-gear"></i> الإعدادات
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container main-grid">
+
+  <!-- ===== بطاقة الإدخال ===== -->
+  <section class="card" id="input-card">
+    <h2 class="card-title"><i class="fa-solid fa-video"></i> مصدر الفيديو</h2>
+
+    <div class="source-tabs">
+      <button class="tab-btn active" data-tab="url"><i class="fa-solid fa-link"></i> رابط مباشر</button>
+      <button class="tab-btn" data-tab="file"><i class="fa-solid fa-upload"></i> رفع ملف</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-url">
+      <label class="field-label" for="video-url">رابط الفيديو (رابط مباشر MP4/WebM أو أي رابط مدعوم)</label>
+      <div class="input-row">
+        <input type="url" id="video-url" placeholder="https://example.com/video.mp4" dir="ltr">
+        <button id="load-url-btn" class="btn btn-primary"><i class="fa-solid fa-download"></i> تحميل</button>
+      </div>
+      <p class="hint" id="url-hint">
+        💡 يمكنك لصق رابط من أي منصة (YouTube, TikTok, Facebook, X…) — سيحاول التطبيق جلبه تلقائيًا.
+        إن تعذّر ذلك بسبب حماية المنصة، سيتم اقتراح البدائل المتاحة تلقائيًا.
+      </p>
+    </div>
+
+    <div class="tab-panel" id="tab-file">
+      <label class="drop-zone" id="drop-zone" for="video-file">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <strong>اسحب الفيديو هنا أو اضغط للاختيار</strong>
+        <span>MP4 / WebM / MOV / MKV — يُعالَج محليًا في متصفحك ولا يُرفع لأي خادم</span>
+      </label>
+      <input type="file" id="video-file" accept="video/*,.mkv" hidden>
+    </div>
+
+    <div id="video-preview-wrap" class="video-preview hidden">
+      <video id="video-preview" controls playsinline muted></video>
+      <div class="video-meta" id="video-meta"></div>
+    </div>
+
+    <h2 class="card-title mt"><i class="fa-solid fa-wand-magic-sparkles"></i> صف المشهد المطلوب</h2>
+    <textarea id="scene-desc" rows="3" placeholder="مثال: الهدف الثاني، لقطة الاحتفال، جميع اللقطات التي يظهر فيها اللاعب، أول ظهور للحكم…"></textarea>
+
+    <h2 class="card-title mt"><i class="fa-solid fa-crop"></i> نسبة العرض</h2>
+    <div class="aspect-group">
+      <button class="aspect-btn active" data-aspect="16:9"><i class="fa-solid fa-tv"></i> 16:9 <span>عرضي</span></button>
+      <button class="aspect-btn" data-aspect="9:16"><i class="fa-solid fa-mobile-screen"></i> 9:16 <span>Shorts / Reels / TikTok</span></button>
+    </div>
+    <p class="hint">عند اختيار 9:16 يتم قصّ إطار عمودي مع تتبّع مركز الحركة تلقائيًا للحفاظ على أهم العناصر داخل الإطار.</p>
+
+    <button id="process-btn" class="btn btn-accent btn-lg" disabled>
+      <i class="fa-solid fa-robot"></i> تحليل وقصّ بالذكاء الاصطناعي
+    </button>
+  </section>
+
+  <!-- ===== بطاقة المعالجة والنتيجة ===== -->
+  <section class="card" id="process-card">
+    <h2 class="card-title"><i class="fa-solid fa-list-check"></i> مراحل التنفيذ</h2>
+
+    <ul class="steps" id="steps-list">
+      <li class="step" data-step="fetch"><span class="step-icon"><i class="fa-solid fa-download"></i></span> جلب الفيديو <span class="step-status"></span></li>
+      <li class="step" data-step="frames"><span class="step-icon"><i class="fa-solid fa-images"></i></span> استخراج الإطارات والصوت <span class="step-status"></span></li>
+      <li class="step" data-step="ai"><span class="step-icon"><i class="fa-solid fa-brain"></i></span> تحليل Gemini AI <span class="step-status"></span></li>
+      <li class="step" data-step="locate"><span class="step-icon"><i class="fa-solid fa-location-crosshairs"></i></span> تحديد بداية ونهاية المشهد <span class="step-status"></span></li>
+      <li class="step" data-step="cut"><span class="step-icon"><i class="fa-solid fa-scissors"></i></span> قصّ وترميز H.264 <span class="step-status"></span></li>
+      <li class="step" data-step="done"><span class="step-icon"><i class="fa-solid fa-circle-check"></i></span> تصدير الناتج <span class="step-status"></span></li>
+    </ul>
+
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <p class="progress-label" id="progress-label">بانتظار البدء…</p>
+
+    <div id="error-box" class="error-box hidden"></div>
+
+    <div id="result-box" class="result-box hidden">
+      <h3 class="card-title"><i class="fa-solid fa-flag-checkered"></i> النتيجة</h3>
+      <div id="ai-summary" class="ai-summary"></div>
+      <video id="result-video" controls playsinline></video>
+      <div class="result-actions">
+        <a id="download-btn" class="btn btn-primary" download="smartcut-clip.mp4">
+          <i class="fa-solid fa-download"></i> تحميل المقطع (MP4 / H.264)
+        </a>
+        <button id="restart-btn" class="btn btn-ghost"><i class="fa-solid fa-rotate-left"></i> مقطع جديد</button>
+      </div>
+      <p class="hint">متوافق مع Adobe Premiere Pro — ترميز H.264 + AAC داخل حاوية MP4.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ===== نافذة الإعدادات ===== -->
+<div class="modal-overlay hidden" id="settings-modal">
+  <div class="modal" role="dialog" aria-labelledby="settings-title">
+    <div class="modal-header">
+      <h3 id="settings-title"><i class="fa-solid fa-gear"></i> إعدادات Gemini</h3>
+      <button class="icon-btn" id="close-settings" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="modal-body">
+      <label class="field-label" for="api-key-input">Gemini API Key</label>
+      <div class="input-row">
+        <input type="password" id="api-key-input" placeholder="AIza..." dir="ltr" autocomplete="off">
+        <button class="icon-btn" id="toggle-key-visibility" title="إظهار/إخفاء"><i class="fa-solid fa-eye"></i></button>
+      </div>
+      <div class="key-actions">
+        <button id="save-key-btn" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+        <button id="edit-key-btn" class="btn btn-ghost" disabled><i class="fa-solid fa-pen"></i> تعديل</button>
+        <button id="delete-key-btn" class="btn btn-danger" disabled><i class="fa-solid fa-trash"></i> حذف</button>
+      </div>
+      <p class="key-status" id="key-status"></p>
+      <p class="hint">المفتاح يُحفظ محليًا في متصفحك فقط (localStorage) ولا يُرسل لأي خادم سوى Google API.</p>
+
+      <label class="field-label mt" for="model-select">نموذج Gemini</label>
+      <div class="input-row">
+        <select id="model-select" dir="ltr"></select>
+      </div>
+      <div class="input-row mt-sm">
+        <input type="text" id="custom-model-input" placeholder="أضف نموذجًا جديدًا (مثال: gemini-4-flash)" dir="ltr">
+        <button id="add-model-btn" class="btn btn-ghost"><i class="fa-solid fa-plus"></i> إضافة</button>
+      </div>
+      <p class="hint">النموذج الافتراضي: <code>gemini-3.6-flash</code> — ويمكن إضافة نماذج مستقبلية بسهولة.</p>
+
+      <div class="extract-options">
+        <label class="field-label">دقة التحليل</label>
+        <label class="check"><input type="checkbox" id="include-audio" checked> تحليل الصوت (نصوص التعليق/الحوارات) عند الحاجة</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/gemini.js"></script>
+<script src="js/video.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
